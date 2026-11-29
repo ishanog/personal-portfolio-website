@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090c12">
+    <meta name="color-scheme" content="dark">
+    <meta name="description"
+        content="Ishan Shrestha — developer and designer building clean, functional digital experiences.">
+    <title>Ishan Shrestha | Creative Developer</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101620'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='monospace' font-size='20' fill='%2369b7ff'%3Ei.%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#home">Skip to content</a>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <nav class="navbar" aria-label="Main navigation">
+        <a class="logo" href="#home" aria-label="Ishan Shrestha home"><span class="logo-mark">i.</span><span>ishan<span
+                    class="logo-muted">shrestha</span></span></a>
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation"
+            aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#about">About</a></li>
+            <li><a href="#portfolio">Projects</a></li>
+            <li><a href="#contact" class="nav-cta">Let's talk <span>↗</span></a></li>
+        </ul>
+    </nav>
+
+    <main id="home" tabindex="-1">
+        <header class="hero page-shell">
+            <div class="hero-content">
+                <div class="eyebrow"><span class="pulse-dot"></span> AVAILABLE FOR COLLABORATIONS <span
+                        class="eyebrow-line"></span> 2026</div>
+                <p class="mono overline">HELLO, WORLD. I'M</p>
+                <h1>Ishan<br><span class="gradient-text">Shrestha.</span></h1>
+                <p class="subtitle">I build thoughtful digital experiences with clean code, considered interfaces, and a
+                    little curiosity.</p>
+                <div class="hero-actions"><a href="#portfolio" class="btn btn-primary">Explore my work
+                        <span>↗</span></a><a href="#contact" class="btn btn-ghost">Send a message <span>↗</span></a>
+                </div>
+                <div class="hero-meta"><span><i class="meta-icon">⌁</i> Developer & UI designer</span><span><i
+                            class="meta-icon">◎</i> Kathmandu, Nepal</span></div>
+            </div>
+
+            <div class="terminal-card tilt-card" role="region" aria-label="Interactive terminal">
+                <div class="terminal-top">
+                    <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>ishan@portfolio: ~</span><button
+                        class="terminal-clear" type="button" aria-label="Clear terminal">↺</button>
+                </div>
+                <div class="terminal-screen" id="terminalOutput" role="log" aria-label="Terminal output"
+                    tabindex="0">
+                    <p class="terminal-muted">Welcome to Ishan's terminal.</p>
+                    <p>Type <span class="terminal-green">help</span> to explore available commands.</p>
+                    <p class="terminal-prompt" aria-hidden="true">ishan@portfolio <b>~</b> $ <span class="terminal-caret"></span></p>
+                </div>
+                <form class="terminal-input-row" id="terminalForm" autocomplete="off">
+                    <label for="terminalInput" aria-hidden="true">❯</label><input id="terminalInput" name="command" type="text"
+                        placeholder="type a command..." spellcheck="false" autocapitalize="none" autocorrect="off"
+                        enterkeyhint="go" aria-label="Terminal command">
+                    <button type="submit" aria-label="Run command">RUN ↵</button>
+                </form>
+                <div class="command-chips" aria-label="Quick commands">
+                    <button type="button" data-command="help">help</button><button type="button"
+                        data-command="about">about</button><button type="button"
+                        data-command="sports">sports</button><button type="button"
+                        data-command="projects">projects</button><button type="button"
+                        data-command="contact">contact</button><button type="button"
+                        data-command="theme">theme</button>
+                </div>
+            </div>
+            <a class="scroll-cue" href="#about"><span class="scroll-line"></span> SCROLL TO EXPLORE</a>
+        </header>
+
+        <section id="about" class="section page-shell">
+            <div class="section-heading">
+                <div>
+                    <p class="mono section-index">01 / A LITTLE ABOUT ME</p>
+                    <h2>Curious by nature.<br><span class="muted-heading">Intentional by design.</span></h2>
+                </div>
+                <p class="heading-note">A mix of logic, creativity, and the things that keep me moving.</p>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card about-card">
+                    <div class="tab-buttons" role="tablist" aria-label="About Ishan">
+                        <button class="tab-btn active" id="tab-story" role="tab" aria-selected="true"
+                            aria-controls="story" data-tab="story">01 <span>Story</span></button>
+                        <button class="tab-btn" id="tab-stack" role="tab" aria-selected="false" aria-controls="stack"
+                            data-tab="stack" tabindex="-1">02 <span>Stack</span></button>
+                        <button class="tab-btn" id="tab-beyond" role="tab" aria-selected="false" aria-controls="beyond"
+                            data-tab="beyond" tabindex="-1">03 <span>Beyond code</span></button>
+                    </div>
+                    <div class="tab-content active" id="story" role="tabpanel" aria-labelledby="tab-story">
+                        <p class="mono tiny-label">THE SHORT VERSION</p>
+                        <h3>Turning curiosity<br>into <span class="gradient-text">useful things.</span></h3>
+                        <p>I enjoy taking ideas from rough UI wireframes in Figma all the way to working web and mobile
+                            applications. I focus on strong fundamentals—semantic HTML, crisp CSS, and reliable
+                            JavaScript—so the result feels simple, fast, and intuitive.</p>
+                        <div class="mini-highlights"><span>✳ Thoughtful UI</span><span>⌘ Clean
+                                fundamentals</span><span>↗ Practical solutions</span></div>
+                    </div>
+                    <div class="tab-content" id="stack" role="tabpanel" aria-labelledby="tab-stack" hidden>
+                        <p class="mono tiny-label">TOOLS IN MY WORKBENCH</p>
+                        <h3>Small toolkit.<br><span class="gradient-text">Big possibilities.</span></h3>
+                        <p>Select a skill to see where it fits into my workflow.</p>
+                        <div class="skill-tags">
+                            <button type="button" class="skill-tag active" data-skill="html" aria-pressed="true">HTML5</button><button
+                                type="button" class="skill-tag" data-skill="css" aria-pressed="false">CSS3</button><button type="button"
+                                class="skill-tag" data-skill="js" aria-pressed="false">JavaScript</button><button type="button"
+                                class="skill-tag" data-skill="php" aria-pressed="false">PHP</button><button type="button" class="skill-tag"
+                                data-skill="mysql" aria-pressed="false">MySQL</button><button type="button" class="skill-tag"
+                                data-skill="rn" aria-pressed="false">React Native</button><button type="button" class="skill-tag"
+                                data-skill="figma" aria-pressed="false">Figma</button><button type="button" class="skill-tag"
+                                data-skill="git" aria-pressed="false">Git & GitHub</button><button type="button" class="skill-tag"
+                                data-skill="c" aria-pressed="false">C Programming</button>
+                        </div>
+                        <div class="skill-detail" id="skillDetail" aria-live="polite"><span class="detail-icon">⌘</span>
+                            <div><strong>HTML5</strong>
+                                <p>Building semantic, accessible page structures for web experiences like BeanFlow.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="beyond" role="tabpanel" aria-labelledby="tab-beyond" hidden>
+                        <p class="mono tiny-label">OFF THE SCREEN</p>
+                        <h3>Good ideas need<br><span class="gradient-text">fresh perspectives.</span></h3>
+                        <p>When I step away from the keyboard, I enjoy basketball and futsal, getting outdoors for
+                            trekking and hiking, color-grading footage, and fine-tuning lightweight tools and workflows.
+                        </p>
+                        <div class="interest-grid">
+                            <div class="interest-chip"><span>🏀</span><b>Basketball</b><small>Team play &
+                                    momentum</small></div>
+                            <div class="interest-chip"><span>⚽</span><b>Futsal</b><small>Quick thinking</small></div>
+                            <div class="interest-chip"><span>⛰</span><b>Hiking</b><small>Time outdoors</small></div>
+                            <div class="interest-chip"><span>🎬</span><b>Color grading</b><small>Visual
+                                    storytelling</small></div>
+                        </div>
+                    </div>
+                </article>
+                <article class="bento-card stat-card stat-projects"><span class="stat-orbit">✳</span>
+                    <p class="mono tiny-label">BUILD MODE</p><strong>15<span>+</span></strong>
+                    <p>Projects built<br><small>Learning by making.</small></p>
+                </article>
+                <article class="bento-card stat-card stat-focus">
+                    <p class="mono tiny-label">MY DEFAULT</p>
+                    <div class="focus-symbol">◈</div><strong>Less bloat.<br>More impact.</strong>
+                    <p>Lightweight tools<br><small>Purposeful experiences.</small></p>
+                </article>
+                <article class="bento-card quote-card"><span class="quote-mark">“</span>
+                    <p>Make it work. Make it clear. Then make it feel right.</p><span class="mono tiny-label">A PERSONAL
+                        BUILD PRINCIPLE</span>
+                </article>
+            </div>
+        </section>
+
+        <section id="portfolio" class="section page-shell">
+            <div class="section-heading">
+                <div>
+                    <p class="mono section-index">02 / SELECTED WORK</p>
+                    <h2>Things I've<br><span class="muted-heading">put into the world.</span></h2>
+                </div>
+                <p class="heading-note">A few experiments and builds, each solving a different kind of problem.</p>
+            </div>
+            <div class="portfolio-toolbar">
+                <p class="mono tiny-label"><span class="live-dot"></span> PROJECT ARCHIVE <span id="projectCount" role="status">04
+                        PROJECTS</span></p>
+                <div class="filter-group" role="group" aria-label="Filter projects"><button class="filter-btn active"
+                        type="button" data-filter="all" aria-pressed="true">All <span>04</span></button><button class="filter-btn"
+                        type="button" data-filter="web" aria-pressed="false">Web apps <span>03</span></button><button class="filter-btn"
+                        type="button" data-filter="mobile" aria-pressed="false">Mobile <span>01</span></button></div>
+            </div>
+            <div class="portfolio-grid" id="projectGrid">
+                <article class="project-card featured-project" data-category="web" data-project="beanflow">
+                    <div aria-hidden="true" class="project-visual beanflow-visual">
+                        <div class="visual-top"><span>BEANFLOW / 001</span><span>WEB EXPERIENCE ↗</span></div>
+                        <div class="coffee-art"><span class="coffee-ring"></span><span class="coffee-bean">B</span><span
+                                class="coffee-caption">BREW<br>YOUR<br>MOMENT.</span></div><span
+                            class="visual-bottom">E-COMMERCE · 2026</span>
+                    </div>
+                    <div class="project-info">
+                        <div class="project-meta"><span>01 — E-COMMERCE</span><span class="project-type">WEB APP</span>
+                        </div>
+                        <h3>BeanFlow <span>E-Commerce</span></h3>
+                        <p>Specialty coffee retail with multi-currency pricing, dynamic cart management, authentication,
+                            and an admin inventory panel.</p>
+                        <div class="project-footer"><span class="tech-stack">HTML · CSS · JS · PHP · MySQL</span><button
+                                class="text-link view-project" type="button"
+                                aria-haspopup="dialog" aria-label="View details: BeanFlow E-Commerce">View details <span>↗</span></button></div>
+                    </div>
+                </article>
+                <article class="project-card" data-category="web" data-project="events">
+                    <div aria-hidden="true" class="project-visual event-visual">
+                        <div class="visual-top"><span>EVENT / 002</span><span>BOOKING FLOW ↗</span></div>
+                        <div class="ticket-stack">
+                            <div class="ticket ticket-back"></div>
+                            <div class="ticket"><span class="ticket-label">ADMIT
+                                    ONE</span><strong>LIVE<br>THE<br>MOMENT.</strong><span
+                                    class="ticket-code">EVT—2026—IS</span></div>
+                        </div><span class="visual-bottom">DISCOVER · RESERVE · GO</span>
+                    </div>
+                    <div class="project-info">
+                        <div class="project-meta"><span>02 — RESERVATIONS</span><span class="project-type">WEB
+                                APP</span></div>
+                        <h3>Event Ticket <span>Booking System</span></h3>
+                        <p>An end-to-end event reservation experience with category filtering, booking management, and
+                            administrative controls.</p>
+                        <div class="project-footer"><span class="tech-stack">HTML · CSS · PHP · MySQL</span><button
+                                class="text-link view-project" type="button"
+                                aria-haspopup="dialog" aria-label="View details: Event Ticket Booking System">View details <span>↗</span></button></div>
+                    </div>
+                </article>
+                <article class="project-card" data-category="mobile" data-project="calendar">
+                    <div aria-hidden="true" class="project-visual calendar-visual">
+                        <div class="visual-top"><span>DUAL DATE / 003</span><span>MOBILE UTILITY ↗</span></div>
+                        <div class="calendar-ui">
+                            <div class="calendar-month">NOVEMBER <b>2026</b></div>
+                            <div class="calendar-date">२९ <small>/ 2026</small></div>
+                            <div class="calendar-caption">BS + AD · ONE VIEW</div>
+                            <div class="calendar-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </div><span class="visual-bottom">DATES THAT MAKE SENSE</span>
+                    </div>
+                    <div class="project-info">
+                        <div class="project-meta"><span>03 — PRODUCTIVITY</span><span class="project-type">MOBILE</span>
+                        </div>
+                        <h3>Dual Calendar <span>& Holiday Tracker</span></h3>
+                        <p>A cross-platform app synchronizing Bikram Sambat (BS) and Gregorian (AD) dates with offline
+                            holiday tracking.</p>
+                        <div class="project-footer"><span class="tech-stack">React Native · TypeScript</span><button
+                                class="text-link view-project" type="button"
+                                aria-haspopup="dialog" aria-label="View details: Dual Calendar and Holiday Tracker">View details <span>↗</span></button></div>
+                    </div>
+                </article>
+                <article class="project-card finance-card" data-category="web" data-project="finance">
+                    <div aria-hidden="true" class="project-visual finance-visual">
+                        <div class="visual-top"><span>FLOW / 004</span><span>FINANCE CONCEPT ↗</span></div>
+                        <div class="finance-ui"><span>MONTHLY OVERVIEW</span><strong>रु 48,250</strong>
+                            <div class="finance-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <small>TRACK · PLAN · GROW</small>
+                        </div><span class="visual-bottom">MONEY, WITH CLARITY</span>
+                    </div>
+                    <div class="project-info">
+                        <div class="project-meta"><span>04 — PERSONAL FINANCE</span><span
+                                class="project-type">CONCEPT</span></div>
+                        <h3>Personal Finance <span>Tracker</span></h3>
+                        <p>A lightweight finance dashboard concept for tracking spending, organizing budgets, and
+                            understanding money habits.</p>
+                        <div class="project-footer"><span class="tech-stack">UI DESIGN · JAVASCRIPT</span><button
+                                class="text-link view-project" type="button"
+                                aria-haspopup="dialog" aria-label="View details: Personal Finance Tracker concept">View details <span>↗</span></button></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="contact" class="section page-shell" tabindex="-1">
+            <div class="section-heading">
+                <div>
+                    <p class="mono section-index">03 / YOUR TURN</p>
+                    <h2>Have a good one<br><span class="muted-heading">in mind?</span></h2>
+                </div>
+                <p class="heading-note">A project, a question, or just a hello — my inbox is open.</p>
+            </div>
+            <div class="contact-wrapper">
+                <div class="contact-info">
+                    <div class="contact-orbit">✳</div>
+                    <p class="mono tiny-label">LET'S MAKE SOMETHING</p>
+                    <h3>Ideas are better<br>when shared.</h3>
+                    <p>Tell me what you're thinking. Fill out the form and your message will be delivered through
+                        Web3Forms to the inbox configured for this portfolio.</p><a class="email-link"
+                        href="mailto:hello@example.com">Prefer email? <span>Open your mail app ↗</span></a>
+                    <div class="contact-status"><span class="pulse-dot"></span> Typically responds as soon as possible
+                    </div>
+                </div>
+                <form id="contactForm" class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+                    <input type="hidden" name="access_key" value="e36302fc-c70f-46ac-924a-dbfc74173484"><input type="hidden"
+                        name="from_name" value="Ishan Shrestha Portfolio">
+                    <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off"
+                        aria-hidden="true">
+                    <div class="prompt-row" role="group" aria-labelledby="promptLabel">
+                        <span class="mono tiny-label" id="promptLabel">QUICK START</span>
+                        <button type="button" class="prompt-chip" data-prompt="project" aria-pressed="false">Project
+                            idea</button><button type="button" class="prompt-chip" data-prompt="collab"
+                            aria-pressed="false">Collaborate</button><button type="button" class="prompt-chip"
+                            data-prompt="hello" aria-pressed="false">Say hello</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group"><label for="name">YOUR NAME</label><input type="text" id="name"
+                                name="name" placeholder="Jane Doe" required autocomplete="name"></div>
+                        <div class="input-group"><label for="email">EMAIL ADDRESS</label><input type="email" id="email"
+                                name="email" placeholder="jane@email.com" required autocomplete="email"></div>
+                    </div>
+                    <div class="input-group"><label for="subject">SUBJECT</label><input type="text" id="subject"
+                            name="subject" placeholder="What's on your mind?" required></div>
+                    <div class="input-group"><label for="message">MESSAGE</label><textarea id="message" name="message"
+                            rows="5" maxlength="1000" placeholder="Tell me a little about it..." aria-describedby="charCount"
+                            required></textarea>
+                        <div class="char-row"><span class="char-hint">Ctrl / ⌘ + Enter to send</span><span
+                                id="charCount">0 / 1000</span></div>
+                        <div class="char-meter" aria-hidden="true"><i id="charMeter"></i></div>
+                        <span class="sr-only" id="charStatus" role="status"></span>
+                    </div>
+                    <div class="form-bottom"><button type="submit" class="btn btn-primary" id="submitBtn">Send message
+                            <span>↗</span></button>
+                        <p class="form-note">I'd love to hear from you</p>
+                    </div>
+                    <p id="formFeedback" class="feedback-msg" role="status"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+    <footer class="footer page-shell"><a class="logo" href="#home"><span class="logo-mark">i.</span><span>ishan<span
+                    class="logo-muted">shrestha</span></span></a>
+        <p>Designed & built with intention.</p>
+        <p class="mono">© <span id="year">2026</span> ISHAN SHRESTHA</p><a href="#home" class="back-top">BACK TO TOP
+            ↑</a>
+    </footer>
+
+    <div class="modal-backdrop" id="projectModal" hidden>
+        <section class="project-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+            aria-describedby="modalDescription">
+            <button class="modal-close" type="button" aria-label="Close project details">×</button>
+            <div id="modalBody">
+                <p class="mono tiny-label" id="modalEyebrow">PROJECT DETAILS</p>
+                <h2 id="modalTitle">Project title</h2>
+                <p id="modalDescription"></p>
+                <div class="modal-detail-grid">
+                    <div><span class="mono tiny-label">ROLE / FOCUS</span><strong id="modalRole"></strong></div>
+                    <div><span class="mono tiny-label">TECHNOLOGIES</span><strong id="modalTech"></strong></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <div class="modal-links" id="modalLinks"></div>
+                <button type="button" data-copy="summary">Copy summary</button>
+                <button type="button" data-copy="link">Copy link</button>
+            </div>
+            <p class="modal-status" id="modalStatus" role="status"></p>
+            <div class="modal-pager">
+                <button type="button" data-step="-1" aria-label="Previous project">← Prev</button>
+                <span><b id="modalPosition">01 / 04</b><small>Use ← → keys</small></span>
+                <button type="button" data-step="1" aria-label="Next project">Next →</button>
+            </div>
+        </section>
+    </div>
+</body>
+
+</html>
