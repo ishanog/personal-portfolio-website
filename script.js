@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Storage is only a convenience; private windows and blocked site data may throw.
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* preference lasts for this visit only */ } }
+    set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; /* lasts for this visit only */ } }
   };
 
   function scrollToSection(selector) {
@@ -28,6 +28,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedAccent = store.get("portfolio-accent");
   if (accents.includes(savedAccent)) root.dataset.accent = savedAccent;
   root.classList.toggle("no-ambient", store.get("portfolio-ambient") === "off");
+
+  /* ---------- Preloader ---------- */
+  const preloader = $("#preloader");
+  function startPreloader() {
+    if (!preloader) return root.classList.remove("is-loading");
+    const bar = $("#preloaderBar");
+    const count = $("#preloaderCount");
+    const label = $("#preloaderText");
+    const steps = [[0, "loading assets"], [35, "mounting projects"], [75, "almost there"], [100, "ready"]];
+    const minimum = motionQuery.matches ? 350 : 1300;
+    const began = performance.now();
+    let loaded = document.readyState === "complete";
+    let finished = false;
+    window.addEventListener("load", () => { loaded = true; }, { once: true });
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      preloader.classList.add("is-done");
+      root.classList.remove("is-loading");
+      setTimeout(() => preloader.remove(), 800);
+    }
+
+    function tick(now) {
+      if (finished) return;
+      const timed = Math.min(Math.max(now - began, 0) / minimum, 1);
+      const eased = 1 - Math.pow(1 - timed, 3);
+      // The bar waits at 90% until the page has really finished loading.
+      const value = loaded ? eased : Math.min(eased, 0.9);
+      const percent = Math.round(value * 100);
+      bar.style.transform = `scaleX(${value})`;
+      count.textContent = `${String(percent).padStart(3, "0")}%`;
+      label.textContent = steps.filter(([from]) => percent >= from).at(-1)[1];
+      if (value >= 1) setTimeout(finish, 200);
+      else requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    setTimeout(finish, 9000); // never trap a visitor behind the loader if something hangs
+  }
+  startPreloader();
 
   /* ---------- Mobile navigation ---------- */
   const menuToggle = $(".menu-toggle");
@@ -101,76 +141,276 @@ document.addEventListener("DOMContentLoaded", () => {
     [skillTitle.textContent, skillText.textContent] = note;
   }));
 
-  /* ---------- Project filters: "all" is an unconditional reset ---------- */
-  const filterButtons = $$(".filter-btn");
-  const projectCards = $$(".project-card");
-  const projectCount = $("#projectCount");
-  const matches = (card, filter) => filter === "all" || card.dataset.category === filter;
+  /* ---------- Project data ---------- */
+  const categories = {
+    web: { badge: "WEB APP", eyebrow: "WEB PROJECT" },
+    mobile: { badge: "MOBILE", eyebrow: "MOBILE PROJECT" },
+    concept: { badge: "CONCEPT", eyebrow: "CONCEPT" }
+  };
+  const builtIn = {
+    beanflow: {
+      category: "web",
+      eyebrow: "01 / E-COMMERCE · WEB APP",
+      title: "BeanFlow",
+      subtitle: "E-Commerce",
+      description: "A specialty coffee retail platform focused on a clear shopping journey. It features multi-currency pricing, dynamic cart management, user authentication, and an admin inventory panel.",
+      role: "Web application · Shopping experience",
+      tech: "HTML, CSS, JavaScript, PHP, MySQL",
+      demo: "https://ishanog.github.io/coffee/",
+      aliases: ["beanflow", "coffee", "1", "01"]
+    },
+    events: {
+      category: "web",
+      eyebrow: "02 / RESERVATIONS · WEB APP",
+      title: "Event Ticket",
+      subtitle: "Booking System",
+      description: "An end-to-end event reservation web application with category filtering, booking management, and administrative controls. A project centered on connecting discovery with a manageable booking flow.",
+      role: "Web application · Booking workflow",
+      tech: "HTML, CSS, PHP, MySQL",
+      contactLabel: "Discuss this project ↗",
+      aliases: ["events", "event", "ticket", "booking", "2", "02"]
+    },
+    calendar: {
+      category: "mobile",
+      eyebrow: "03 / PRODUCTIVITY · MOBILE",
+      title: "Dual Calendar",
+      subtitle: "& Holiday Tracker",
+      description: "A cross-platform mobile app concept that brings Bikram Sambat (BS) and Gregorian (AD) dates together, with offline holiday tracking for quick reference.",
+      role: "Mobile utility · Date & holiday tracking",
+      tech: "React Native, TypeScript",
+      contactLabel: "Ask for project details ↗",
+      aliases: ["calendar", "holiday", "dual", "3", "03"]
+    },
+    finance: {
+      category: "concept",
+      eyebrow: "04 / PERSONAL FINANCE · CONCEPT",
+      title: "Personal Finance",
+      subtitle: "Tracker",
+      description: "An optional concept for a lightweight personal finance dashboard: track spending, organize budgets, and make everyday money habits easier to understand. Presented as a concept rather than a released product.",
+      role: "Product concept · Dashboard UI",
+      tech: "UI design, JavaScript",
+      contactLabel: "Discuss the concept ↗",
+      aliases: ["finance", "money", "tracker", "4", "04"]
+    },
+    moneyflow: {
+      category: "mobile",
+      eyebrow: "05 / PERSONAL FINANCE · MOBILE",
+      title: "MoneyFlow",
+      subtitle: "Finance App",
+      description: "MoneyFlow is a mobile finance tracker app.",
+      role: "Mobile app · Finance tracking",
+      tech: "Mobile app",
+      contactLabel: "Ask about MoneyFlow ↗",
+      aliases: ["moneyflow", "5", "05"]
+    }
+  };
 
-  filterButtons.forEach(button => {
-    const total = projectCards.filter(card => matches(card, button.dataset.filter)).length;
-    $("span", button).textContent = pad(total);
-    button.addEventListener("click", () => applyFilter(button.dataset.filter));
+  // The cards written in index.html stay as pristine templates; every render starts from a fresh copy.
+  const projectGrid = $("#projectGrid");
+  const cardTemplates = new Map($$(".project-card", projectGrid).map(card => [card.dataset.project, card.cloneNode(true)]));
+  cardTemplates.forEach((card, key) => {
+    if (builtIn[key]) builtIn[key].shortDescription = $(".project-info p", card).textContent.replace(/\s+/g, " ").trim();
   });
 
+  /* ---------- Saved edits (this browser only) ---------- */
+  const PROJECT_STORAGE_KEY = "ishan-portfolio-project-manager-v1";
+  const KEY_PATTERN = /^[a-z0-9-]{2,40}$/;
+  const RESERVED_KEYS = ["all", "web", "mobile", "concept", "list"];
+  const isRecord = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  const emptyState = () => ({ overrides: {}, custom: {}, deleted: [] });
+
+  // Main title plus the dim secondary title, for places that show one plain name.
+  const nameOf = project => [project.title, project.subtitle].filter(Boolean).join(" ");
+
+  function safeUrl(value) {
+    try {
+      const url = new URL(String(value || "").trim());
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  }
+
+  // Saved and imported data is untrusted: keep only known fields, with safe links and images.
+  function cleanProject(raw, key, base = {}) {
+    const text = (field, limit) => (typeof raw[field] === "string" ? raw[field] : base[field] || "").trim().slice(0, limit);
+    // Backups from the earlier editor stored a "links" list instead of separate URLs.
+    const oldLinks = Array.isArray(raw.links) ? raw.links.filter(link => link && safeUrl(link.href)) : null;
+    const oldUrl = github => oldLinks?.find(link => link.href.includes("github.com") === github)?.href || "";
+    const url = (field, github) => safeUrl(typeof raw[field] === "string" ? raw[field] : oldLinks ? oldUrl(github) : base[field]);
+    const image = typeof raw.image === "string" ? raw.image : "";
+    const category = Object.hasOwn(categories, raw.category) ? raw.category : base.category || "web";
+    let title = text("title", 70) || "Untitled project";
+    let subtitle = "";
+    if (typeof raw.subtitle === "string") {
+      subtitle = text("subtitle", 50);
+    } else if (typeof raw.title === "string" && raw.title.trim()) {
+      // Saves from before the secondary title held one combined name: its last word stays dim, as the card used to show.
+      const words = title.split(" ");
+      if (words.length > 1) subtitle = words.pop();
+      title = words.join(" ");
+    } else {
+      subtitle = base.subtitle || "";
+    }
+    const aliases = [key, ...(base.aliases || []), ...(Array.isArray(raw.aliases) ? raw.aliases.filter(item => typeof item === "string") : [])];
+    return {
+      category,
+      title,
+      subtitle,
+      eyebrow: text("eyebrow", 80),
+      shortDescription: text("shortDescription", 180) || text("description", 180),
+      description: text("description", 700),
+      role: text("role", 100),
+      tech: text("tech", 120),
+      demo: url("demo", false),
+      github: url("github", true),
+      contactLabel: base.contactLabel || "Discuss this project ↗",
+      image: /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(image) ? image : "",
+      aliases: [...new Set(aliases)]
+    };
+  }
+
+  function cleanState(raw) {
+    const state = emptyState();
+    if (!isRecord(raw)) return state;
+    [raw.overrides, raw.custom].forEach(group => {
+      if (!isRecord(group)) return;
+      Object.entries(group).forEach(([key, value]) => {
+        if (!KEY_PATTERN.test(key) || RESERVED_KEYS.includes(key) || !isRecord(value)) return;
+        const isBuiltIn = Object.hasOwn(builtIn, key);
+        state[isBuiltIn ? "overrides" : "custom"][key] = cleanProject(value, key, isBuiltIn ? builtIn[key] : {});
+      });
+    });
+    if (Array.isArray(raw.deleted)) state.deleted = raw.deleted.filter(key => Object.hasOwn(builtIn, key));
+    return state;
+  }
+
+  function readState() {
+    try { return cleanState(JSON.parse(store.get(PROJECT_STORAGE_KEY) || "null")); } catch { return emptyState(); }
+  }
+
+  let projectState = readState();
+  let projects = {};
+  let projectKeys = [];
+
+  function buildProjects() {
+    const merged = {};
+    Object.entries(builtIn).forEach(([key, project]) => {
+      if (projectState.deleted.includes(key)) return;
+      merged[key] = projectState.overrides[key] || { shortDescription: "", demo: "", github: "", image: "", ...project };
+    });
+    projects = Object.assign(merged, projectState.custom);
+    projectKeys = Object.keys(projects);
+  }
+
+  function element(tag, className, text = "") {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function createCard(key) {
+    const card = element("article", "project-card");
+    card.dataset.project = key;
+    const visual = element("div", "project-visual custom-visual");
+    visual.setAttribute("aria-hidden", "true");
+    visual.append(element("div", "visual-top"), element("span", "custom-mark", "✳"), element("span", "visual-bottom"));
+    visual.firstChild.append(element("span", ""), element("span", "", "PROJECT PREVIEW ↗"));
+    const info = element("div", "project-info");
+    const meta = element("div", "project-meta");
+    meta.append(element("span", ""), element("span", "project-type"));
+    const footer = element("div", "project-footer");
+    const view = element("button", "text-link view-project", "View details ");
+    view.type = "button";
+    view.setAttribute("aria-haspopup", "dialog");
+    view.append(element("span", "", "↗"));
+    footer.append(element("span", "tech-stack"), view);
+    info.append(meta, element("h3", ""), element("p", ""), footer);
+    card.append(visual, info);
+    return card;
+  }
+
+  // Only changed fields are written, so edited built-in cards keep their original styling.
+  function fillCard(card, key, project, number) {
+    const base = cardTemplates.has(key) ? builtIn[key] : null;
+    const changed = field => !base || (base[field] || "") !== project[field];
+    card.dataset.category = project.category;
+    if (changed("category")) {
+      $(".project-type", card).textContent = categories[project.category].badge;
+      $(".project-meta span", card).textContent = `${pad(number)} — ${categories[project.category].eyebrow}`;
+    }
+    if (changed("title") || changed("subtitle")) {
+      const heading = $("h3", card);
+      heading.textContent = project.title;
+      if (project.subtitle) heading.append(" ", element("span", "", project.subtitle));
+      $(".view-project", card).setAttribute("aria-label", `View details: ${nameOf(project)}`);
+    }
+    if (changed("shortDescription")) $(".project-info p", card).textContent = project.shortDescription;
+    if (changed("tech")) $(".tech-stack", card).textContent = project.tech.split(",").map(item => item.trim()).filter(Boolean).join(" · ").toUpperCase();
+    const visual = $(".project-visual", card);
+    if (!base) {
+      $(".visual-top span", card).textContent = `${project.title.toUpperCase()} / ${pad(number)}`;
+      $(".visual-bottom", card).textContent = categories[project.category].badge;
+    }
+    if (project.image) {
+      visual.style.backgroundImage = `url("${project.image}")`;
+      visual.classList.add("has-project-image");
+    }
+  }
+
+  /* ---------- Project filters: "all" is an unconditional reset ---------- */
+  const filterButtons = $$(".filter-btn");
+  const projectCount = $("#projectCount");
+  let projectCards = [];
+  let activeFilter = "all";
+  const matches = (card, filter) => filter === "all" || card.dataset.category === filter;
+
+  // Numbers follow the visible list, so every tab counts from 01 instead of keeping the position it has in "All".
+  function renumberCards() {
+    let number = 0;
+    projectCards.forEach(card => {
+      if (card.classList.contains("is-hidden")) return;
+      number++;
+      const label = $(".project-meta span", card);
+      if (label) label.textContent = label.textContent.replace(/^\d+/, pad(number));
+      const mark = $(".visual-top span", card);
+      if (mark) mark.textContent = mark.textContent.replace(/(\/\s*)(\d+)\s*$/, (match, slash, digits) => slash + String(number).padStart(digits.length, "0"));
+    });
+  }
+
   function applyFilter(filter) {
-    const selected = filterButtons.some(button => button.dataset.filter === filter) ? filter : "all";
+    activeFilter = filterButtons.some(button => button.dataset.filter === filter) ? filter : "all";
     let visible = 0;
     projectCards.forEach(card => {
-      const show = matches(card, selected);
+      const show = matches(card, activeFilter);
       card.classList.toggle("is-hidden", !show);
       if (show) visible++;
     });
+    renumberCards();
     filterButtons.forEach(button => {
-      const active = button.dataset.filter === selected;
+      const active = button.dataset.filter === activeFilter;
+      $("span", button).textContent = pad(projectCards.filter(card => matches(card, button.dataset.filter)).length);
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
     projectCount.textContent = `${pad(visible)} PROJECT${visible === 1 ? "" : "S"}`;
+    $("#projectEmpty").hidden = visible > 0;
   }
-  applyFilter("all");
+  filterButtons.forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
 
-  /* ---------- Project data ---------- */
-  const projects = {
-    beanflow: {
-      eyebrow: "01 / E-COMMERCE · WEB APP",
-      title: "BeanFlow E-Commerce",
-      description: "A specialty coffee retail platform focused on a clear shopping journey. It features multi-currency pricing, dynamic cart management, user authentication, and an admin inventory panel.",
-      role: "Web application · Shopping experience",
-      tech: "HTML, CSS, JavaScript, PHP, MySQL",
-      aliases: ["beanflow", "coffee", "1", "01"],
-      links: [{ label: "Open live demo ↗", href: "https://ishanog.github.io/coffee/", external: true }]
-    },
-    events: {
-      eyebrow: "02 / RESERVATIONS · WEB APP",
-      title: "Event Ticket Booking System",
-      description: "An end-to-end event reservation web application with category filtering, booking management, and administrative controls. A project centered on connecting discovery with a manageable booking flow.",
-      role: "Web application · Booking workflow",
-      tech: "HTML, CSS, PHP, MySQL",
-      aliases: ["events", "event", "ticket", "booking", "2", "02"],
-      links: [{ label: "Discuss this project ↗", href: "#contact" }]
-    },
-    calendar: {
-      eyebrow: "03 / PRODUCTIVITY · MOBILE",
-      title: "Dual Calendar & Holiday Tracker",
-      description: "A cross-platform mobile app concept that brings Bikram Sambat (BS) and Gregorian (AD) dates together, with offline holiday tracking for quick reference.",
-      role: "Mobile utility · Date & holiday tracking",
-      tech: "React Native, TypeScript",
-      aliases: ["calendar", "holiday", "dual", "3", "03"],
-      links: [{ label: "Ask for project details ↗", href: "#contact" }]
-    },
-    finance: {
-      eyebrow: "04 / PERSONAL FINANCE · CONCEPT",
-      title: "Personal Finance Tracker",
-      description: "An optional concept for a lightweight personal finance dashboard: track spending, organize budgets, and make everyday money habits easier to understand. Presented as a concept rather than a released product.",
-      role: "Product concept · Dashboard UI",
-      tech: "UI design, JavaScript",
-      aliases: ["finance", "money", "tracker", "4", "04"],
-      links: [{ label: "Discuss the concept ↗", href: "#contact" }]
-    }
-  };
-  const projectKeys = Object.keys(projects);
-  const findProject = query => projectKeys.find(key => projects[key].aliases.includes(query));
+  function renderProjects(filter = activeFilter) {
+    buildProjects();
+    projectCards = projectKeys.map((key, index) => {
+      const isEdited = Boolean(projectState.overrides[key] || projectState.custom[key]);
+      const card = cardTemplates.has(key) ? cardTemplates.get(key).cloneNode(true) : createCard(key);
+      if (isEdited || !cardTemplates.has(key)) fillCard(card, key, projects[key], index + 1);
+      return card;
+    });
+    projectGrid.replaceChildren(...projectCards);
+    applyFilter(filter);
+  }
+  renderProjects("all");
+
+  const findProject = query => (Object.hasOwn(projects, query) ? query : projectKeys.find(key => projects[key].aliases.includes(query)));
   const keyFromHash = () => projectKeys.find(key => location.hash === `#project-${key}`);
 
   /* ---------- Project details modal ---------- */
@@ -182,7 +422,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalPosition = $("#modalPosition");
   const closeModalButton = $(".modal-close");
   const stepButtons = $$("[data-step]", modal);
-  const background = $$("body > :not(.modal-backdrop):not(script)");
+  const background = $$("body > :not(.modal-backdrop):not(.preloader):not(script):not(dialog)");
   let currentKey = null;
   let returnFocus = null;
 
@@ -192,12 +432,25 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderProject(key) {
     const project = projects[key];
     currentKey = key;
-    $("#modalEyebrow").textContent = project.eyebrow;
-    $("#modalTitle").textContent = project.title;
+    const banner = $("#modalBanner");
+    banner.hidden = !project.image;
+    if (project.image) banner.src = project.image;
+    else banner.removeAttribute("src");
+    banner.alt = project.image ? `${nameOf(project)} banner` : "";
+    const keys = visibleKeys();
+    $("#modalEyebrow").textContent = project.eyebrow.replace(/^\d+/, pad(Math.max(keys.indexOf(key), 0) + 1));
+    const modalTitle = $("#modalTitle");
+    modalTitle.textContent = project.title;
+    if (project.subtitle) modalTitle.append(" ", element("span", "modal-subtitle", project.subtitle));
     $("#modalDescription").textContent = project.description;
     $("#modalRole").textContent = project.role;
     $("#modalTech").textContent = project.tech;
-    modalLinks.replaceChildren(...project.links.map(link => {
+    const links = [
+      project.demo && { label: "Open live demo ↗", href: project.demo, external: true },
+      project.github && { label: "View GitHub ↗", href: project.github, external: true }
+    ].filter(Boolean);
+    if (!links.length) links.push({ label: project.contactLabel || "Discuss this project ↗", href: "#contact" });
+    modalLinks.replaceChildren(...links.map(link => {
       const anchor = document.createElement("a");
       anchor.textContent = link.label;
       anchor.href = link.href;
@@ -207,7 +460,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       return anchor;
     }));
-    const keys = visibleKeys();
     modalPosition.textContent = `${pad(keys.indexOf(key) + 1)} / ${pad(keys.length)}`;
     stepButtons.forEach(button => { button.disabled = keys.length < 2; });
     modalStatus.textContent = "";
@@ -240,7 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (keys.length < 2) return;
     renderProject(keys[(keys.indexOf(currentKey) + step + keys.length) % keys.length]);
     if (keyFromHash()) history.replaceState(null, "", `#project-${currentKey}`);
-    modalStatus.textContent = `${projects[currentKey].title}, project ${modalPosition.textContent.replace("/", "of")}`;
+    modalStatus.textContent = `${nameOf(projects[currentKey])}, project ${modalPosition.textContent.replace("/", "of")}`;
     if (!motionQuery.matches) {
       modalBody.animate(
         [{ opacity: 0, transform: `translateX(${step * 14}px)` }, { opacity: 1, transform: "none" }],
@@ -249,18 +501,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function copyText(text) {
+  async function copyText(text, container = dialog) {
     try {
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      // Fallback for insecure origins and older browsers. It must live inside the modal because the page is inert.
+      // Fallback for insecure origins and older browsers. It must live inside the open dialog because the page is inert.
       const field = document.createElement("textarea");
       const focused = document.activeElement;
       field.value = text;
       field.className = "clipboard-field";
       field.readOnly = true;
-      dialog.append(field);
+      container.append(field);
       field.select();
       let copied = false;
       try { copied = document.execCommand("copy"); } catch { copied = false; }
@@ -271,21 +523,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const copyBuilders = {
-    summary: (project) => `${project.title}\n${project.description}\nFocus: ${project.role}\nTechnologies: ${project.tech}`,
+    summary: (project) => `${nameOf(project)}\n${project.description}\nFocus: ${project.role}\nTechnologies: ${project.tech}`,
     link: () => `${location.href.split("#")[0]}#project-${currentKey}`
   };
   $$("[data-copy]", modal).forEach(button => button.addEventListener("click", async () => {
     const type = button.dataset.copy;
     const copied = await copyText(copyBuilders[type](projects[currentKey]));
     modalStatus.textContent = copied
-      ? `✓ Project ${type} copied to your clipboard.`
+      ? `✓ Project ${type} copied to your clipboard.${type === "link" && projectState.custom[currentKey] ? " It only works in this browser." : ""}`
       : "Copying is blocked in this browser.";
   }));
 
-  projectCards.forEach(card => card.addEventListener("click", event => {
-    if (event.target.closest("a") || String(window.getSelection())) return;
+  projectGrid.addEventListener("click", event => {
+    const card = event.target.closest(".project-card");
+    if (!card || event.target.closest("a") || String(window.getSelection())) return;
     openProject(card.dataset.project, $(".view-project", card));
-  }));
+  });
   stepButtons.forEach(button => button.addEventListener("click", () => stepProject(Number(button.dataset.step))));
   closeModalButton.addEventListener("click", () => closeModal());
 
@@ -297,13 +550,13 @@ document.addEventListener("DOMContentLoaded", () => {
   modalLinks.addEventListener("click", event => {
     if (event.target.closest("a")?.getAttribute("href") !== "#contact") return;
     const subject = $("#subject");
-    if (!subject.value.trim()) subject.value = `About ${projects[currentKey].title}`;
+    if (!subject.value.trim()) subject.value = `About ${nameOf(projects[currentKey])}`;
     closeModal({ restoreFocus: false });
     $("#contact").focus({ preventScroll: true });
   });
 
   document.addEventListener("keydown", event => {
-    if (modal.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (modal.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey && event.key !== "Escape") return;
     if (event.key === "Escape") closeModal();
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
@@ -315,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = keyFromHash();
     if (!key) return;
     $("#portfolio").scrollIntoView({ behavior: "auto" });
-    openProject(key, $(`[data-project="${key}"] .view-project`));
+    openProject(key, $(`[data-project="${key}"] .view-project`, projectGrid));
   }
   window.addEventListener("hashchange", openFromHash);
 
@@ -336,10 +589,13 @@ document.addEventListener("DOMContentLoaded", () => {
     line.className = className;
     [].concat(parts).forEach(part => {
       if (typeof part === "string") return line.append(part);
-      const span = document.createElement("span");
-      span.className = part.className;
-      span.textContent = part.text;
-      line.append(span);
+      const node = element(part.href ? "a" : "span", part.className, part.text);
+      if (part.href) {
+        node.href = part.href;
+        node.target = "_blank";
+        node.rel = "noopener noreferrer";
+      }
+      line.append(node);
     });
     terminalOutput.insertBefore(line, terminalPrompt);
     while (terminalOutput.children.length > 90) terminalOutput.firstElementChild.remove();
@@ -347,8 +603,348 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const muted = parts => print(parts, "terminal-muted");
 
+  /* ---------- Project manager ---------- */
+  const PROJECT_ADMIN_COMMAND = "muted_ogg";
+  const adminDialog = $("#projectAdmin");
+  const adminForm = $("#adminProjectForm");
+  const admin = selector => $(selector, adminDialog);
+  const fields = {
+    title: admin("#adminTitle"),
+    subtitle: admin("#adminSubtitle"),
+    category: admin("#adminCategory"),
+    key: admin("#adminKey"),
+    shortDescription: admin("#adminShort"),
+    description: admin("#adminDescription"),
+    role: admin("#adminRole"),
+    tech: admin("#adminTech"),
+    demo: admin("#adminDemo"),
+    github: admin("#adminGithub")
+  };
+  const imageInput = admin("#adminImage");
+  let editingKey = null;
+  let draftImage = "";
+  let isDirty = false;
+  let keyTouched = false;
+  let imageRequest = 0;
+  let imageBusy = false;
+  let adminReturnFocus = null;
+  let hasUnstoredEdits = false;
+
+  function adminStatus(message, isError = false) {
+    const status = admin("#adminStatus");
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+  }
+
+  const confirmDiscard = () => !isDirty || window.confirm("Discard your unsaved changes?");
+  const slugify = value => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+  function showBanner(source) {
+    draftImage = source;
+    const preview = admin("#adminImagePreview");
+    if (source) preview.src = source;
+    else preview.removeAttribute("src");
+    admin("#adminImagePreviewWrap").hidden = !source;
+    admin("#adminImageLabel").textContent = source ? "Replace banner" : "＋ Add banner";
+  }
+
+  function renderAdminList() {
+    admin("#adminProjectList").replaceChildren(...projectKeys.map(key => {
+      const button = element("button", "admin-project-item");
+      button.type = "button";
+      button.dataset.key = key;
+      if (key === editingKey) button.setAttribute("aria-current", "true");
+      const origin = projectState.custom[key] ? " · added" : projectState.overrides[key] ? " · edited" : "";
+      button.append(element("strong", "", nameOf(projects[key])), element("small", "", `${key} · ${projects[key].category}${origin}`));
+      return button;
+    }));
+    admin("#adminReset").disabled = !projectState.deleted.length && !Object.keys(projectState.overrides).length && !Object.keys(projectState.custom).length;
+  }
+
+  // Shows the main title bright and the secondary title dim, the way the project card will.
+  function updateTitlePreview() {
+    const preview = admin("#adminTitlePreview");
+    preview.textContent = fields.title.value.trim() || "Project title";
+    const tail = fields.subtitle.value.trim();
+    if (tail) preview.append(" ", element("span", "", tail));
+  }
+
+  function loadEditor(key = null) {
+    const project = key ? projects[key] : null;
+    editingKey = key;
+    adminForm.reset();
+    Object.entries(fields).forEach(([name, field]) => {
+      if (name !== "key") field.value = project?.[name] || (name === "category" ? "web" : "");
+    });
+    fields.key.value = key || "";
+    fields.key.readOnly = Boolean(key && Object.hasOwn(builtIn, key));
+    keyTouched = Boolean(key);
+    imageRequest++;
+    imageBusy = false;
+    showBanner(project?.image || "");
+    admin("#adminDelete").hidden = !key;
+    admin("#adminFormTitle").textContent = key ? "Edit project" : "New project";
+    isDirty = false;
+    updateTitlePreview();
+    adminStatus("");
+    renderAdminList();
+  }
+
+  function openProjectAdmin(trigger) {
+    if (adminDialog.open) return;
+    closeModal({ restoreFocus: false });
+    setMenu(false);
+    adminReturnFocus = trigger || document.activeElement;
+    projectState = readStateOrKeep();
+    renderProjects();
+    loadEditor(projectKeys[0] || null);
+    admin("#adminCopy").hidden = true;
+    adminDialog.showModal();
+    root.classList.add("modal-open");
+    admin(".project-admin-close").focus();
+  }
+
+  // Pick up edits made in another tab, unless this visit holds edits the browser could not keep.
+  function readStateOrKeep() {
+    return hasUnstoredEdits || store.get(PROJECT_STORAGE_KEY) === null ? projectState : readState();
+  }
+
+  function requestCloseAdmin() {
+    if (!confirmDiscard()) return;
+    isDirty = false;
+    adminDialog.close();
+  }
+
+  // Applies a new state to the page and reports whether the browser could keep it.
+  function commitState(nextState) {
+    projectState = nextState;
+    const saved = store.set(PROJECT_STORAGE_KEY, JSON.stringify(projectState));
+    hasUnstoredEdits = !saved;
+    renderProjects("all");
+    return saved;
+  }
+  const cloneState = () => JSON.parse(JSON.stringify(projectState));
+  const unsavedWarning = "Shown for this visit only: browser storage is full or blocked. Export a backup, or use a smaller banner.";
+
+  adminDialog.addEventListener("close", () => {
+    root.classList.remove("modal-open");
+    isDirty = false;
+    adminReturnFocus?.focus({ preventScroll: true });
+  });
+  admin(".project-admin-close").addEventListener("click", requestCloseAdmin);
+  admin("#adminAddProject").addEventListener("click", () => {
+    if (!confirmDiscard()) return;
+    loadEditor();
+    fields.title.focus();
+  });
+  admin("#adminProjectList").addEventListener("click", event => {
+    const button = event.target.closest("[data-key]");
+    if (!button || !confirmDiscard()) return;
+    loadEditor(button.dataset.key);
+    admin(`[data-key="${editingKey}"]`).focus();
+  });
+  adminForm.addEventListener("input", event => {
+    event.target.setCustomValidity?.("");
+    if (event.target === imageInput) return;
+    isDirty = true;
+    if (event.target === fields.key) keyTouched = true;
+    if (event.target === fields.title && !keyTouched) fields.key.value = slugify(fields.title.value);
+    if (event.target === fields.title || event.target === fields.subtitle) updateTitlePreview();
+  });
+
+  /* Banners are resized before saving because browser storage is small. */
+  async function prepareBanner(file) {
+    const readAsDataUrl = blob => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+    // Small GIFs are kept as they are so their animation survives.
+    if (file.type === "image/gif" && file.size <= 400 * 1024) return readAsDataUrl(file);
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / bitmap.width, 800 / bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    // Browsers without WebP export return PNG, so fall back to JPEG there.
+    const webp = canvas.toDataURL("image/webp", 0.82);
+    return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.82);
+  }
+
+  imageInput.addEventListener("change", async () => {
+    const file = imageInput.files[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      imageInput.value = "";
+      return adminStatus("Choose a JPG, PNG, WEBP or GIF image under 5 MB.", true);
+    }
+    const request = ++imageRequest;
+    imageBusy = true;
+    adminStatus("Preparing banner…");
+    try {
+      const source = await prepareBanner(file);
+      if (request !== imageRequest) return;
+      showBanner(source);
+      isDirty = true;
+      adminStatus("Banner ready. Save the project to keep it.");
+    } catch {
+      if (request === imageRequest) adminStatus("That image could not be read.", true);
+    } finally {
+      if (request === imageRequest) imageBusy = false;
+      imageInput.value = "";
+    }
+  });
+  admin("#adminRemoveImage").addEventListener("click", () => {
+    imageRequest++;
+    imageBusy = false;
+    showBanner("");
+    isDirty = true;
+    adminStatus("Banner will be removed when you save.");
+    imageInput.focus();
+  });
+
+  function rejectField(field, message) {
+    field.setCustomValidity(message);
+    field.reportValidity();
+    adminStatus(message, true);
+  }
+
+  adminForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (imageBusy) return adminStatus("The banner is still being prepared. Try again in a moment.", true);
+    const blank = Object.values(fields).find(field => field.required && !field.value.trim());
+    if (blank) return rejectField(blank, "Please fill in this field.");
+    const key = fields.key.value.trim();
+    if (!KEY_PATTERN.test(key)) return rejectField(fields.key, "Use 2–40 lowercase letters, numbers or hyphens.");
+    if (RESERVED_KEYS.includes(key)) return rejectField(fields.key, "That key is reserved for a filter or command.");
+    if (key !== editingKey && (Object.hasOwn(projects, key) || Object.hasOwn(builtIn, key))) {
+      return rejectField(fields.key, "That project key is already in use.");
+    }
+    const badUrl = [fields.demo, fields.github].find(field => field.value.trim() && !safeUrl(field.value));
+    if (badUrl) return rejectField(badUrl, "Links must start with https:// or http://.");
+
+    const previous = editingKey ? projects[editingKey] : null;
+    const values = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.value.trim()]));
+    const sameCategory = previous && previous.category === values.category;
+    const position = editingKey ? projectKeys.indexOf(editingKey) + 1 : projectKeys.length + 1;
+    const base = Object.hasOwn(builtIn, key) ? builtIn[key] : {};
+    const project = cleanProject({
+      ...values,
+      eyebrow: sameCategory ? previous.eyebrow : `${pad(position)} / ${categories[values.category].eyebrow}`,
+      image: draftImage,
+      aliases: []
+    }, key, base);
+
+    const next = cloneState();
+    if (editingKey && editingKey !== key) delete next.custom[editingKey];
+    next[Object.hasOwn(builtIn, key) ? "overrides" : "custom"][key] = project;
+    const saved = commitState(next);
+    loadEditor(key);
+    adminStatus(saved ? `✓ ${nameOf(project)} saved. The portfolio is updated.` : unsavedWarning, !saved);
+  });
+
+  admin("#adminDelete").addEventListener("click", () => {
+    const key = editingKey;
+    if (!key || !window.confirm(`Delete ${nameOf(projects[key])} from this browser?`)) return;
+    const next = cloneState();
+    delete next.overrides[key];
+    delete next.custom[key];
+    if (Object.hasOwn(builtIn, key)) next.deleted = [...new Set([...next.deleted, key])];
+    const saved = commitState(next);
+    loadEditor(projectKeys[0] || null);
+    adminStatus(saved ? "Project deleted from this browser." : unsavedWarning, !saved);
+    admin("#adminAddProject").focus();
+  });
+
+  admin("#adminReset").addEventListener("click", () => {
+    if (!window.confirm("Remove every local edit and added project, and restore the original projects?")) return;
+    const saved = commitState(emptyState());
+    loadEditor(projectKeys[0]);
+    adminStatus(saved ? "Original projects restored." : unsavedWarning, !saved);
+    admin("#adminAddProject").focus();
+  });
+
+  /* ---------- Backup: export, copy and import ---------- */
+  const backupJson = () => JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), ...projectState }, null, 2);
+  const backupSummary = () => {
+    const added = Object.keys(projectState.custom).length;
+    const edited = Object.keys(projectState.overrides).length;
+    return `${added} added, ${edited} edited, ${projectState.deleted.length} deleted`;
+  };
+
+  admin("#adminExport").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([backupJson()], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ishan-portfolio-projects-backup.json";
+    adminDialog.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    admin("#adminCopy").hidden = false;
+    adminStatus(`✓ Backup download started (${backupSummary()}).${isDirty ? " Unsaved form changes are not included." : ""}`);
+  });
+  admin("#adminCopy").addEventListener("click", async () => {
+    const copied = await copyText(backupJson(), adminDialog);
+    adminStatus(copied ? "✓ Backup JSON copied to your clipboard." : "Copying is blocked in this browser.", !copied);
+  });
+  admin("#adminImport").addEventListener("change", async () => {
+    const input = admin("#adminImport");
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text());
+      if (!isRecord(raw) || !isRecord(raw.overrides) || !isRecord(raw.custom)) throw new Error("Not a project backup");
+      if (!window.confirm("Replace the local project edits with this backup?")) return;
+      const saved = commitState(cleanState(raw));
+      loadEditor(projectKeys[0] || null);
+      adminStatus(saved ? `✓ Backup imported (${backupSummary()}).` : unsavedWarning, !saved);
+    } catch {
+      adminStatus("That file is not a valid project backup.", true);
+    } finally {
+      input.value = "";
+    }
+  });
+
+  /* ---------- Social links ---------- */
+  // URLs live in index.html only: edit the data-social links there and the terminal follows.
+  const socials = Object.fromEntries($$("a[data-social]").map(link => [link.dataset.social, link]));
+
+  function printSocial(name) {
+    const link = socials[name];
+    print([green(name), " — ", { text: link.href, className: "terminal-link", href: link.href }]);
+  }
+
+  function openSocial(name) {
+    const link = socials[name];
+    if (!link) return muted(["No social link named ", green(name), ". Try ", green("socials"), "."]);
+    window.open(link.href, "_blank", "noopener,noreferrer");
+    print([`✓ Opening ${link.dataset.label} in a new tab. `, { text: "Open it here ↗", className: "terminal-link", href: link.href }]);
+    if (new URL(link.href).pathname === "/") muted(`No profile username is set yet, so this is the ${link.dataset.label} home page.`);
+  }
+
+  const socialCommand = name => ({ usage: name, about: `open ${name}`, run: () => openSocial(name) });
+
+  function listSocials(argument) {
+    if (argument) return openSocial(argument);
+    Object.keys(socials).forEach(printSocial);
+    muted(["Open one with ", green("socials <name>"), " or select a link."]);
+  }
+
+  function quickProject(key) {
+    if (!Object.hasOwn(projects, key)) return muted("That project has been removed in this browser. Restore it in the project manager.");
+    const project = projects[key];
+    print([green(nameOf(project)), ` — ${project.description}`]);
+    muted(`${project.role} · ${project.tech}`);
+    openProject(key, terminalInput);
+  }
+
   function listProjects() {
-    projectKeys.forEach((key, index) => print([green(key), ` — ${pad(index + 1)} ${projects[key].title}`]));
+    if (!projectKeys.length) return muted("No projects to show.");
+    projectKeys.forEach((key, index) => print([green(key), ` — ${pad(index + 1)} ${nameOf(projects[key])}`]));
     muted(["Open one with ", green("projects <name>"), "."]);
   }
 
@@ -369,7 +965,7 @@ document.addEventListener("DOMContentLoaded", () => {
     projects: {
       usage: "projects [name]",
       about: "selected work, or open one",
-      options: ["list", "all", "web", "mobile", ...projectKeys],
+      get options() { return ["list", "all", "web", "mobile", "concept", ...projectKeys]; },
       run(argument) {
         if (!argument) {
           muted("Loading selected work…");
@@ -383,7 +979,7 @@ document.addEventListener("DOMContentLoaded", () => {
           scrollToSection("#portfolio");
         } else if (findProject(argument)) {
           const key = findProject(argument);
-          muted(`Opening ${projects[key].title}…`);
+          muted(`Opening ${nameOf(projects[key])}…`);
           openProject(key, terminalInput);
         } else {
           muted(["No project called ", green(argument), ". Try ", green("projects list"), "."]);
@@ -396,6 +992,25 @@ document.addEventListener("DOMContentLoaded", () => {
       run() {
         muted("Opening the contact section…");
         scrollToSection("#contact");
+      }
+    },
+    beanflow: { usage: "beanflow", about: "BeanFlow quick look", run: () => quickProject("beanflow") },
+    moneyflow: { usage: "moneyflow", about: "MoneyFlow quick look", run: () => quickProject("moneyflow") },
+    socials: { usage: "socials [name]", about: "social links", get options() { return Object.keys(socials); }, run: listSocials },
+    links: { usage: "links", about: "same as socials", get options() { return Object.keys(socials); }, run: listSocials },
+    instagram: socialCommand("instagram"),
+    facebook: socialCommand("facebook"),
+    github: socialCommand("github"),
+    pulse: {
+      usage: "pulse [on|off]",
+      about: "breathing ambient glow",
+      options: ["on", "off"],
+      run(argument) {
+        if (argument && !["on", "off"].includes(argument)) return muted("Use: pulse on, or pulse off.");
+        const on = argument ? argument === "on" : !root.classList.contains("pulse");
+        if (on) setAmbient(true);
+        root.classList.toggle("pulse", on);
+        print(`Pulse ${on ? "on" : "off"}.${on && motionQuery.matches ? " Reduced motion is set, so the glow stays still." : ""}`);
       }
     },
     theme: {
@@ -452,12 +1067,16 @@ document.addEventListener("DOMContentLoaded", () => {
     draft = "";
 
     const [name, ...rest] = input.toLowerCase().split(/\s+/);
-    const echo = print([blue("ishan@portfolio ~ $"), ` ${input}`]);
-    if (Object.hasOwn(commands, name)) commands[name].run(rest.join(" "));
+    const echo = print([blue("MUTED ~ $"), ` ${input}`]);
+    if ([name, ...rest].join(" ") === PROJECT_ADMIN_COMMAND) openProjectAdmin(terminalInput);
+    else if (Object.hasOwn(commands, name)) commands[name].run(rest.join(" "));
     else muted(["Command not found: ", green(name), ". Type ", green("help"), " for options."]);
 
-    // Keep the start of long output in view.
-    if (echo.isConnected) terminalOutput.scrollTop = echo.offsetTop - 12;
+    // Short output ends with the prompt in view; long output keeps its first line in view.
+    if (echo.isConnected) {
+      const fits = terminalOutput.scrollHeight - echo.offsetTop <= terminalOutput.clientHeight;
+      terminalOutput.scrollTop = fits ? terminalOutput.scrollHeight : echo.offsetTop - 12;
+    }
   }
 
   // Returns the completed input, the unchanged input, or the longest shared prefix.
@@ -497,7 +1116,18 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTerminal();
     }
   });
-  $$(".command-chips button").forEach(button => button.addEventListener("click", () => runCommand(button.dataset.command)));
+  // One chip for every command, so new commands appear here automatically.
+  Object.keys(commands).forEach(name => {
+    const chip = element("button", "", name);
+    chip.type = "button";
+    chip.addEventListener("click", () => runCommand(name));
+    $("#commandChips").append(chip);
+  });
+  // Clicking the screen puts the cursor back on the prompt, like a real terminal.
+  terminalOutput.addEventListener("click", event => {
+    if (event.target.closest("a") || String(window.getSelection())) return;
+    terminalInput.focus({ preventScroll: true });
+  });
   $(".terminal-clear").addEventListener("click", clearTerminal);
 
   /* ---------- Subtle pointer tilt ---------- */

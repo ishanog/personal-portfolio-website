@@ -333,7 +333,8 @@ button {
   transition: transform 0.18s ease-out, border-color 0.2s;
 }
 
-.terminal-card:hover {
+.terminal-card:hover,
+.terminal-card:focus-within {
   border-color: rgba(var(--accent-rgb), 0.42);
 }
 
@@ -410,55 +411,35 @@ button {
 }
 
 .terminal-prompt {
-  color: #8da0b8;
-  margin-top: 10px;
-}
-
-.terminal-prompt b {
-  color: var(--accent);
-}
-
-.terminal-caret {
-  display: inline-block;
-  width: 7px;
-  height: 13px;
-  background: var(--green);
-  vertical-align: -2px;
-  animation: blink 1s steps(2) infinite;
-}
-
-.terminal-input-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-top: 1px solid var(--border);
-  font: 11px var(--mono);
-  color: var(--green);
+  gap: 0.8ch;
+  margin-top: 10px;
+  cursor: text;
 }
 
-.terminal-input-row input {
-  background: none;
+.terminal-ps1 {
+  flex: none;
+  color: var(--accent);
+  white-space: nowrap;
+  cursor: text;
+}
+
+.terminal-prompt input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
   border: 0;
   outline: 0;
-  color: var(--text);
-  width: 100%;
-  min-width: 0;
-  font: 11px var(--mono);
-}
-
-.terminal-input-row:focus-within {
-  background: rgba(var(--accent-rgb), 0.06);
-  box-shadow: inset 2px 0 var(--accent);
-}
-
-.terminal-input-row button {
   background: none;
-  border: 0;
-  color: var(--accent);
-  font: 10px var(--mono);
-  white-space: nowrap;
-  cursor: pointer;
+  color: var(--text);
+  caret-color: var(--green);
+  font: inherit;
+}
+
+.terminal-prompt input::placeholder {
+  color: var(--subtle);
+  opacity: 0.7;
 }
 
 .command-chips {
@@ -1624,12 +1605,29 @@ html.no-ambient body::before {
     animation: dot-wave 0.9s ease-in-out infinite;
   }
 
-  .calendar-dots i:nth-child(2) { animation-delay: 0.08s !important; }
-  .calendar-dots i:nth-child(3) { animation-delay: 0.16s !important; }
-  .calendar-dots i:nth-child(4) { animation-delay: 0.24s !important; }
-  .calendar-dots i:nth-child(5) { animation-delay: 0.32s !important; }
-  .calendar-dots i:nth-child(6) { animation-delay: 0.4s !important; }
-  .calendar-dots i:nth-child(7) { animation-delay: 0.48s !important; }
+  .calendar-dots i:nth-child(2) {
+    animation-delay: 0.08s !important;
+  }
+
+  .calendar-dots i:nth-child(3) {
+    animation-delay: 0.16s !important;
+  }
+
+  .calendar-dots i:nth-child(4) {
+    animation-delay: 0.24s !important;
+  }
+
+  .calendar-dots i:nth-child(5) {
+    animation-delay: 0.32s !important;
+  }
+
+  .calendar-dots i:nth-child(6) {
+    animation-delay: 0.4s !important;
+  }
+
+  .calendar-dots i:nth-child(7) {
+    animation-delay: 0.48s !important;
+  }
 
   .project-card:is(:hover, :focus-within) .finance-ui {
     transform: translate(-50%, -52%) scale(1.03);
@@ -1831,15 +1829,6 @@ html.no-ambient body::before {
     padding: 14px;
     font-size: 10px;
     line-height: 1.85;
-  }
-
-  .terminal-input-row {
-    padding: 10px 13px;
-  }
-
-  .terminal-input-row,
-  .terminal-input-row input {
-    font-size: 10px;
   }
 
   .command-chips {
@@ -2154,11 +2143,6 @@ html.no-ambient body::before {
     padding: 27px;
     font-size: 0.76rem;
     line-height: 2.05;
-  }
-
-  .terminal-input-row,
-  .terminal-input-row input {
-    font-size: 0.76rem;
   }
 
   .command-chips button {
@@ -2515,7 +2499,8 @@ html.no-ambient body::before {
   /* 16px stops iOS from zooming the page when a field is focused */
   .input-group input,
   .input-group textarea,
-  .terminal-input-row input {
+  .terminal-prompt,
+  .terminal-prompt input {
     font-size: 16px;
   }
 
@@ -2624,6 +2609,592 @@ html.no-ambient body::before {
   transform: translateY(-3.5px) rotate(-45deg);
 }
 
+/* ---------- Portfolio toolbar, social links and terminal links ---------- */
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.portfolio-toolbar {
+  gap: 14px;
+}
+
+.manage-btn {
+  font: 10px var(--mono);
+  padding: 8px 12px;
+  border: 1px dashed rgba(var(--accent-rgb), 0.5);
+  border-radius: 7px;
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.manage-btn:hover {
+  border-style: solid;
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.project-empty {
+  padding: 32px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  text-align: center;
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 22px;
+  list-style: none;
+}
+
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #0b111b;
+  color: #a9b7c9;
+  font: 10px var(--mono);
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.social-links a:hover {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.6);
+}
+
+.social-links + .contact-status {
+  margin-top: 24px;
+}
+
+.terminal-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* ---------- MoneyFlow artwork, custom cards and banners ---------- */
+.moneyflow-visual {
+  background: radial-gradient(circle at 30% 35%, #1f4b46, #152a33 55%, #101722);
+}
+
+.flow-phone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 150px;
+  padding: 14px 12px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(121, 224, 177, 0.4);
+  border-radius: 18px;
+  background: rgba(8, 19, 24, 0.85);
+  box-shadow: 0 15px 40px rgba(4, 12, 16, 0.5);
+}
+
+.flow-ring {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 5px solid var(--green);
+  border-right-color: #a78bfa;
+  border-bottom-color: #69b7ff;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.flow-rows {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.flow-rows i {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(121, 224, 177, 0.5);
+}
+
+.flow-rows i:nth-child(2) {
+  width: 76%;
+  background: rgba(105, 183, 255, 0.5);
+}
+
+.flow-rows i:nth-child(3) {
+  width: 52%;
+  background: rgba(167, 139, 250, 0.5);
+}
+
+.custom-visual {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), 0.22), transparent 48%), linear-gradient(135deg, #18263a, #0b111b);
+}
+
+.custom-mark {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 28px;
+  color: var(--accent);
+  font-size: 48px;
+}
+
+.project-visual.has-project-image {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.project-visual.has-project-image > :not(.visual-top):not(.visual-bottom) {
+  display: none;
+}
+
+.project-visual.has-project-image .visual-top,
+.project-visual.has-project-image .visual-bottom {
+  text-shadow: 0 1px 4px #000, 0 0 12px #000;
+}
+
+.modal-banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  margin: 26px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.modal-banner[hidden] {
+  display: none;
+}
+
+/* ---------- Project manager ---------- */
+.project-admin-panel {
+  width: min(980px, calc(100% - 20px));
+  max-height: min(860px, calc(100vh - 20px));
+  max-height: min(860px, calc(100dvh - 20px));
+  margin: auto;
+  padding: clamp(16px, 3vw, 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 100px #0009;
+}
+
+.project-admin-panel[open] {
+  animation: modal-in 0.25s var(--ease);
+}
+
+.project-admin-panel::backdrop {
+  background: rgba(3, 7, 12, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.project-admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.project-admin-header h2 {
+  margin-top: 5px;
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.05em;
+}
+
+.project-admin-header h2 span {
+  color: var(--accent);
+}
+
+.project-admin-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.project-admin-note,
+.project-admin-foot {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.project-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.72fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.project-admin-list,
+.project-admin-form {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-2);
+}
+
+.project-admin-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+#adminProjectList {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-project-item {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-3);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-project-item[aria-current="true"] {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.admin-project-item strong {
+  font-size: 12px;
+}
+
+.admin-project-item small {
+  color: var(--muted);
+  font: 10px var(--mono);
+}
+
+.admin-list-tools,
+.project-admin-actions,
+.admin-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-list-tools {
+  margin-top: 14px;
+}
+
+.project-admin-list-head button,
+.admin-list-tools button,
+.project-admin-actions button,
+.admin-image-preview-wrap button,
+.admin-file-button {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 10px var(--mono);
+  cursor: pointer;
+}
+
+.admin-list-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.project-admin-list-head button,
+.admin-banner .admin-file-button {
+  border: 1px dashed rgba(var(--accent-rgb), 0.5);
+  color: var(--accent);
+}
+
+.project-admin-actions .admin-save {
+  border-color: transparent;
+  background: var(--accent);
+  color: #07111d;
+  font-weight: 500;
+}
+
+.project-admin-actions .admin-delete,
+.admin-image-preview-wrap button {
+  border-color: rgba(255, 126, 134, 0.35);
+  color: var(--danger);
+}
+
+.project-admin-actions .admin-delete {
+  margin-left: auto;
+}
+
+.project-admin-actions [hidden] {
+  display: none;
+}
+
+/* The native file input stays focusable but invisible inside its styled label. */
+.admin-file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-file-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.project-admin-form {
+  display: grid;
+  gap: 12px;
+}
+
+.project-admin-form h3 {
+  font-size: 15px;
+}
+
+.project-admin-form > label,
+.project-admin-two label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: #a9b8ca;
+  font: 10px var(--mono);
+}
+
+.project-admin-form input:not([type="file"]),
+.project-admin-form textarea,
+.project-admin-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: #0a111a;
+  color: var(--text);
+  font: 12px var(--sans);
+}
+
+.project-admin-form textarea {
+  resize: vertical;
+}
+
+.project-admin-form input:focus:not([type="file"]),
+.project-admin-form textarea:focus,
+.project-admin-form select:focus {
+  border-color: rgba(var(--accent-rgb), 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.project-admin-form input:read-only {
+  color: var(--muted);
+}
+
+.project-admin-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.admin-banner small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-image-preview-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #0a111a;
+}
+
+.admin-image-preview-wrap[hidden] {
+  display: none;
+}
+
+.admin-image-preview-wrap img {
+  width: 150px;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.project-admin-status {
+  min-height: 1.65em;
+  color: var(--green);
+  font-size: 11px;
+}
+
+.project-admin-status.is-error {
+  color: var(--danger);
+}
+
+.project-admin-foot {
+  margin-top: 16px;
+}
+
+.project-admin-foot code {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+/* ---------- Pulse: breathing ambient glow ---------- */
+html.pulse .ambient {
+  opacity: 0.28;
+  animation: pulse-glow 3.2s ease-in-out infinite;
+}
+
+html.pulse .terminal-card {
+  border-color: rgba(var(--accent-rgb), 0.6);
+}
+
+@keyframes pulse-glow {
+  50% {
+    opacity: 0.12;
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-ring {
+    transition: transform 0.45s var(--ease);
+  }
+
+  .project-card:is(:hover, :focus-within) .flow-ring {
+    transform: rotate(120deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .portfolio-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .project-admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #adminProjectList {
+    grid-template-columns: 1fr 1fr;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .toolbar-actions {
+    width: 100%;
+  }
+
+  .filter-group {
+    flex-wrap: wrap;
+  }
+
+  .manage-btn {
+    width: 100%;
+  }
+
+  .flow-phone {
+    height: 116px;
+    padding-block: 9px;
+  }
+
+  .flow-ring {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .project-admin-two {
+    grid-template-columns: 1fr;
+  }
+
+  #adminProjectList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1500px) {
+  .manage-btn,
+  .social-links a {
+    font-size: 0.68rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .manage-btn,
+  .social-links a,
+  .project-admin-list-head button,
+  .admin-list-tools button,
+  .project-admin-actions button,
+  .admin-image-preview-wrap button,
+  .admin-file-button {
+    min-height: 40px;
+  }
+
+  .project-admin-form input:not([type="file"]),
+  .project-admin-form textarea,
+  .project-admin-form select {
+    font-size: 16px;
+  }
+}
+
+/* Narrow tablets: stops the large focus headline from clipping */
+@media (min-width: 621px) and (max-width: 700px) {
+  .stat-focus strong {
+    font-size: min(60px, 8.4vw);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2640,5 +3211,148 @@ html.no-ambient body::before {
   .btn,
   .prompt-chip {
     transform: none !important;
+  }
+}
+
+/* ---------- Admin: close button, secondary title ---------- */
+.project-admin-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  line-height: 1;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.project-admin-close:hover,
+.project-admin-close:focus-visible {
+  color: var(--text);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--surface-3);
+}
+
+.admin-title-preview {
+  display: grid;
+  gap: 4px;
+  margin-top: -2px;
+}
+
+.admin-title-preview strong {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-title-preview strong span,
+.modal-subtitle {
+  color: #9aa8ba;
+}
+
+/* ---------- Preloader ---------- */
+html.is-loading {
+  overflow: hidden;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 0.55s var(--ease), visibility 0.55s;
+}
+
+.preloader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at 50% 42%, rgba(var(--accent-rgb), 0.14), transparent 70%);
+}
+
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(300px, calc(100% - 56px));
+  transition: transform 0.55s var(--ease);
+}
+
+.preloader.is-done .preloader-inner {
+  transform: translateY(-10px);
+}
+
+.preloader-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--accent);
+  font: 500 30px var(--mono);
+  box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.06), 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.preloader-line {
+  font: 11px var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.preloader-line span {
+  color: var(--text);
+}
+
+.preloader-caret {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  margin-left: 4px;
+  background: var(--green);
+  vertical-align: -2px;
+  animation: blink 1s steps(2) infinite;
+}
+
+.preloader-track {
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.preloader-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.preloader-meta {
+  display: flex;
+  justify-content: space-between;
+  font: 9px var(--mono);
+  letter-spacing: 1.5px;
+  color: var(--subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preloader-mark {
+    animation: preloader-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes preloader-pulse {
+  50% {
+    box-shadow: 0 0 0 12px rgba(var(--accent-rgb), 0.02), 0 20px 60px rgba(0, 0, 0, 0.4);
   }
 }
